@@ -8,6 +8,7 @@ import AdminLayout from "../../components/admin/AdminLayout";
 const AdminLogin = lazy(() => import("./AdminLogin"));
 const AdminDashboard = lazy(() => import("./AdminDashboard"));
 const Vendors = lazy(() => import("./Vendors"));
+const Menu = lazy(() => import("./Menu"));
 
 function AdminLoadingFallback() {
   return (
@@ -28,6 +29,7 @@ export default function AdminApp() {
             <Route element={<AdminLayout />}>
               <Route path="dashboard" element={<AdminDashboard />} />
               <Route path="vendors" element={<Vendors />} />
+              <Route path="menu" element={<Menu />} />
             </Route>
           </Route>
         </Routes>
