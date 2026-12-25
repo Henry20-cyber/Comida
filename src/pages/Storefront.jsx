@@ -498,7 +498,7 @@ function Storefront() {
                         sizes={cardMobileSizes}
                       />
                       <img
-                        src={meal.image.src}
+                        src={meal.image.src || HERO_SRC}
                         srcSet={meal.image.desktopSrcSet}
                         sizes={cardDesktopSizes}
                         alt={meal.name}
