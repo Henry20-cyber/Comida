@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#FFF8F0" />
+    <meta name="robots" content="noindex" />
+    <title>You're offline — Comida</title>
+    <style>
+      :root {
+        color-scheme: light;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        min-height: 100%;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background:
+          radial-gradient(circle at 15% 12%, #ffe9d8 0, transparent 38%),
+          radial-gradient(circle at 88% 88%, #ffeadf 0, transparent 36%),
+          #fffaf5;
+        color: #30231e;
+        font-family:
+          ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+      }
+      .card {
+        width: min(100%, 520px);
+        padding: 34px 30px 30px;
+        border: 1px solid #eee5dc;
+        border-radius: 20px;
+        background: #fff8f0;
+        box-shadow: 0 24px 70px rgba(48, 35, 30, 0.12);
+        text-align: center;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 17px;
+        font-weight: 800;
+        letter-spacing: -0.4px;
+      }
+      .brand img {
+        display: block;
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+      }
+      .icon {
+        display: grid;
+        place-items: center;
+        width: 64px;
+        height: 64px;
+        margin: 24px auto 14px;
+        border-radius: 50%;
+        background: #fff;
+        color: #e96532;
+        box-shadow: 0 10px 28px rgba(233, 101, 50, 0.15);
+      }
+      .icon svg {
+        width: 30px;
+        height: 30px;
+      }
+      h1 {
+        margin: 0;
+        font-size: clamp(24px, 5vw, 32px);
+        line-height: 1.15;
+        letter-spacing: -0.8px;
+      }
+      p {
+        max-width: 400px;
+        margin: 12px auto 0;
+        color: #6f6259;
+        font-size: 14px;
+        line-height: 1.65;
+      }
+      .note {
+        margin-top: 18px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: #fff0e8;
+        color: #6f3f2b;
+        font-size: 12px;
+        line-height: 1.55;
+      }
+      .actions {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 22px;
+      }
+      button,
+      .home {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        min-height: 46px;
+        padding: 12px 18px;
+        border-radius: 10px;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        transition:
+          transform 0.18s ease,
+          background-color 0.18s ease,
+          color 0.18s ease;
+      }
+      button {
+        border: 0;
+        background: #30231e;
+        color: #fff;
+      }
+      button:hover {
+        background: #49362e;
+        transform: translateY(-1px);
+      }
+      .home {
+        border: 1px solid #e1d6cc;
+        background: #fff;
+        color: #30231e;
+      }
+      .home:hover {
+        border-color: #e96532;
+        color: #e96532;
+      }
+      .foot {
+        margin-top: 18px;
+        color: #9b8e84;
+        font-size: 11px;
+      }
+      @media (max-width: 480px) {
+        body {
+          padding: 14px;
+        }
+        .card {
+          padding: 26px 20px 22px;
+          border-radius: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div class="brand">
+        <img src="/icons/pwa-192x192.png" width="44" height="44" alt="" />
+        <span>Comida</span>
+      </div>
+      <div class="icon" aria-hidden="true">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M2 8.8a16 16 0 0 1 4.2-2.6" />
+          <path d="M6.5 12.2a11 11 0 0 1 2.6-1.5" />
+          <path d="M10.7 15.7a6 6 0 0 1 2.6-.6" />
+          <path d="M2 2l20 20" />
+          <path d="M8.5 16.9a5 5 0 0 1 7 0" />
+          <path d="M12 20h.01" />
+          <path d="M16.9 10.7a11 11 0 0 0-2.4-1.5" />
+          <path d="M20 8.8a16 16 0 0 0-5.2-3" />
+        </svg>
+      </div>
+      <h1>You're offline</h1>
+      <p>
+        Comida needs an internet connection to load live marketplace data.
+        Check your connection and try again.
+      </p>
+      <div class="note">
+        No order or payment can be completed while you're offline.
+      </div>
+      <div class="actions">
+        <button type="button" onclick="window.location.reload()">
+          Try again
+        </button>
+        <a class="home" href="/">Go to Comida home</a>
+      </div>
+      <div class="foot">Discover. Order. Enjoy.</div>
+    </main>
+  </body>
+</html>

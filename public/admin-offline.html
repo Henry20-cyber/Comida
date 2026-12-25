@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#FFF8F0" />
+    <meta name="robots" content="noindex" />
+    <title>Admin is online-only — Comida</title>
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        min-height: 100%;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background:
+          radial-gradient(circle at 82% 12%, #4a2d20 0, transparent 40%),
+          #21140f;
+        color: #fff8f0;
+        font-family:
+          ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+      }
+      .card {
+        width: min(100%, 500px);
+        padding: 32px 30px 28px;
+        border: 1px solid #4a392f;
+        border-radius: 20px;
+        background: #30231e;
+        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+        text-align: center;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: #fff8f0;
+        font-size: 16px;
+        font-weight: 800;
+        letter-spacing: -0.3px;
+      }
+      .brand img {
+        display: block;
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+      }
+      .badge {
+        display: inline-block;
+        margin-top: 22px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        background: #49362e;
+        color: #f9a078;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+      }
+      h1 {
+        margin: 12px 0 0;
+        font-size: clamp(24px, 5vw, 31px);
+        line-height: 1.15;
+        letter-spacing: -0.7px;
+      }
+      p {
+        max-width: 390px;
+        margin: 12px auto 0;
+        color: #d6c9c1;
+        font-size: 14px;
+        line-height: 1.65;
+      }
+      .note {
+        margin-top: 16px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: #49362e;
+        color: #f3d8c9;
+        font-size: 12px;
+        line-height: 1.55;
+      }
+      .actions {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 22px;
+      }
+      button,
+      .home {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 46px;
+        padding: 12px 18px;
+        border-radius: 10px;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        transition:
+          transform 0.18s ease,
+          background-color 0.18s ease,
+          color 0.18s ease;
+      }
+      button {
+        border: 0;
+        background: #e96532;
+        color: #fff;
+      }
+      button:hover {
+        background: #d95325;
+        transform: translateY(-1px);
+      }
+      .home {
+        border: 1px solid #5a463a;
+        background: transparent;
+        color: #f3d8c9;
+      }
+      .home:hover {
+        border-color: #f9a078;
+        color: #f9a078;
+      }
+      .foot {
+        margin-top: 18px;
+        color: #a99a91;
+        font-size: 11px;
+      }
+      @media (max-width: 480px) {
+        body {
+          padding: 14px;
+        }
+        .card {
+          padding: 26px 20px 22px;
+          border-radius: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div class="brand">
+        <img src="/icons/pwa-192x192.png" width="42" height="42" alt="" />
+        <span>Comida</span>
+      </div>
+      <div class="badge">Admin · Online only</div>
+      <h1>Reconnect to continue</h1>
+      <p>
+        Comida administration needs an internet connection. This device does
+        not store admin data or sign-in responses for offline use.
+      </p>
+      <div class="note">
+        No admin data is stored for offline use. Reconnect and try again to open
+        the admin workspace.
+      </div>
+      <div class="actions">
+        <button type="button" onclick="window.location.reload()">
+          Try again
+        </button>
+        <a class="home" href="/">Back to Comida storefront</a>
+      </div>
+      <div class="foot">Administration · Online only</div>
+    </main>
+  </body>
+</html>

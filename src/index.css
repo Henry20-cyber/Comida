@@ -1,0 +1,178 @@
+@import "tailwindcss";
+
+/*
+ * Self-hosted variable font subsets (Latin-1 + common punctuation; Plus
+ * Jakarta Sans also carries the naira sign, while DM Sans falls back for it).
+ * Metric-adjusted local fallbacks keep line wrapping stable while swapping.
+ */
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("/fonts/dm-sans-latin1.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 500 800;
+  font-display: swap;
+  src: url("/fonts/plus-jakarta-sans-latin1.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "DM Sans Fallback";
+  font-style: normal;
+  font-weight: 400 500;
+  src: local("Arial"), local("Liberation Sans");
+  size-adjust: 101.88%;
+  ascent-override: 97.37%;
+  descent-override: 30.43%;
+  line-gap-override: 0%;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
+    U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
+    U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "DM Sans Fallback";
+  font-style: normal;
+  font-weight: 600 800;
+  src: local("Arial Bold"), local("Liberation Sans Bold"), local("Arial"),
+    local("Liberation Sans");
+  size-adjust: 102.04%;
+  ascent-override: 97.22%;
+  descent-override: 30.38%;
+  line-gap-override: 0%;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
+    U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
+    U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans Fallback";
+  font-style: normal;
+  font-weight: 500;
+  src: local("Arial"), local("Liberation Sans");
+  size-adjust: 105.5%;
+  ascent-override: 98.39%;
+  descent-override: 21.04%;
+  line-gap-override: 0%;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
+    U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
+    U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans Fallback";
+  font-style: normal;
+  font-weight: 600 800;
+  src: local("Arial Bold"), local("Liberation Sans Bold"), local("Arial"),
+    local("Liberation Sans");
+  size-adjust: 101.5%;
+  ascent-override: 102.27%;
+  descent-override: 21.87%;
+  line-gap-override: 0%;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6,
+    U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
+    U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/*
+ * Breakpoints mirror the original max-width media queries so responsive
+ * behaviour stays identical at every viewport.
+ */
+@custom-variant bp1050 (@media (max-width: 1050px));
+@custom-variant bp820 (@media (max-width: 820px));
+@custom-variant bp800 (@media (max-width: 800px));
+@custom-variant bp760 (@media (max-width: 760px));
+@custom-variant bp600 (@media (max-width: 600px));
+@custom-variant bp520 (@media (max-width: 520px));
+@custom-variant bp380 (@media (max-width: 380px));
+
+/*
+ * The original stylesheet used plain :hover selectors. Tailwind v4 wraps
+ * hover/group-hover in @media (hover: hover) by default, which would drop
+ * the original tap/hover states on touch-only devices.
+ */
+@custom-variant hover (&:hover);
+@custom-variant group-hover (&:is(:where(.group):hover *));
+
+@theme {
+  /* Typography */
+  --font-sans: "DM Sans", "DM Sans Fallback", sans-serif;
+  --font-display: "Plus Jakarta Sans", "Plus Jakarta Sans Fallback", sans-serif;
+  --font-heading: "Plus Jakarta Sans", "Plus Jakarta Sans Fallback", sans-serif;
+  --font-serif: Georgia, serif;
+
+  /* Comida brand palette */
+  --color-brand-orange: #e96532;
+  --color-brand-cream: #fff8f0;
+  --color-brand-ink: #30231e;
+  --color-brand-muted: #82766e;
+  --color-brand-line: #eee5dc;
+  --color-brand-green: #278052;
+
+  /* Animations */
+  --animate-slide-in: slideIn 0.22s ease;
+  --animate-vendor-spin: vendor-spin 1s linear infinite;
+
+  @keyframes slideIn {
+    from {
+      transform: translateX(30px);
+      opacity: 0.6;
+    }
+    to {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes vendor-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+
+/*
+ * Global base rules carried over from the original stylesheet. Tailwind's
+ * preflight resets line-height, default element margins and placeholder
+ * colours, so these declarations keep the pre-migration rendering intact.
+ */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    line-height: normal;
+    color: #30231e;
+    background-color: #fffaf5;
+    font-family: var(--font-sans);
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    min-width: 320px;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: #757575;
+  }
+
+  /* <source> is never rendered; keep it out of flex/grid item layout. */
+  picture > source {
+    display: none;
+  }
+}
