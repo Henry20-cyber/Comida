@@ -74,7 +74,7 @@ function Storefront() {
       setCatalogError("");
       const { data, error } = await supabase
         .from("menu_items")
-        .select("id,name,description,image_url,price_kobo,sort_order,vendor_id,branch_id,category:food_categories(name),vendor:vendors!inner(name,status,description,cover_image_url,logo_url),branch:vendor_branches!inner(name,city,is_active)")
+        .select("id,name,description,image_url,price_kobo,sort_order,vendor_id,branch_id,category:food_categories!menu_items_category_id_fkey(name),vendor:vendors!menu_items_vendor_id_fkey!inner(name,status,description,cover_image_url,logo_url),branch:vendor_branches!menu_items_branch_vendor_fkey!inner(name,city,is_active)")
         .eq("is_active", true)
         .eq("vendor.status", "active")
         .eq("branch.is_active", true)
