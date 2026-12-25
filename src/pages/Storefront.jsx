@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Search,
   MapPin,
@@ -23,6 +23,7 @@ import {
 import BrandLogo from "../components/BrandLogo";
 import OfflineNotice from "../components/OfflineNotice";
 import { useOnlineStatus } from "../hooks/useOnlineStatus";
+import { supabase } from "../lib/supabase";
 import {
   HERO_MOBILE_SIZES,
   HERO_DESKTOP_SIZES,
@@ -30,145 +31,6 @@ import {
   HERO_DESKTOP_SRCSET,
   HERO_SRC,
 } from "../lib/heroImage";
-
-const categories = ["All", "Rice", "Swallow", "Grills", "Fast food", "Drinks"];
-
-function unsplashUrl(photo, width, height) {
-  return `https://images.unsplash.com/${photo}?auto=format&fit=crop&w=${width}&h=${height}&q=60`;
-}
-
-function unsplashSrcSet(photo, sizes) {
-  return sizes
-    .map(([width, height]) => `${unsplashUrl(photo, width, height)} ${width}w`)
-    .join(", ");
-}
-
-function mealImage(photo) {
-  return {
-    src: unsplashUrl(photo, 800, 422),
-    desktopSrcSet: unsplashSrcSet(photo, [
-      [400, 211],
-      [800, 422],
-      [1080, 570],
-    ]),
-    mobileSrcSet: unsplashSrcSet(photo, [
-      [400, 316],
-      [600, 474],
-      [800, 632],
-    ]),
-  };
-}
-
-const meals = [
-  {
-    id: 1,
-    name: "Smoky party jollof",
-    vendor: "Mama's Kitchen",
-    category: "Rice",
-    price: 2800,
-    time: "25–35 min",
-    rating: "4.8",
-    image: mealImage("photo-1603133872878-684f208fb84b"),
-    photo: "photo-1603133872878-684f208fb84b",
-    tag: "Popular",
-    available: true,
-  },
-  {
-    id: 2,
-    name: "Fried rice & chicken",
-    vendor: "The Food Plug",
-    category: "Rice",
-    price: 3500,
-    time: "30–40 min",
-    rating: "4.7",
-    image: mealImage("photo-1512058564366-18510be2db19"),
-    photo: "photo-1512058564366-18510be2db19",
-    tag: "Bestseller",
-    available: true,
-  },
-  {
-    id: 3,
-    name: "Egusi soup & swallow",
-    vendor: "Ada's Kitchen",
-    category: "Swallow",
-    price: 3200,
-    time: "35–45 min",
-    rating: "4.9",
-    image: mealImage("photo-1547592180-85f173990554"),
-    photo: "photo-1547592180-85f173990554",
-    tag: "",
-    available: true,
-  },
-  {
-    id: 4,
-    name: "Grilled chicken",
-    vendor: "Grill House",
-    category: "Grills",
-    price: 4500,
-    time: "25–35 min",
-    rating: "4.6",
-    image: mealImage("photo-1598103442097-8b74394b95c6"),
-    photo: "photo-1598103442097-8b74394b95c6",
-    tag: "Fresh off the grill",
-    available: true,
-  },
-  {
-    id: 5,
-    name: "Beef shawarma",
-    vendor: "Street Bites",
-    category: "Fast food",
-    price: 2500,
-    time: "15–25 min",
-    rating: "4.5",
-    image: mealImage("photo-1529006557810-274b9b2fc783"),
-    photo: "photo-1529006557810-274b9b2fc783",
-    tag: "",
-    available: true,
-  },
-  {
-    id: 6,
-    name: "Chilled zobo",
-    vendor: "Fresh Sip",
-    category: "Drinks",
-    price: 900,
-    time: "10–15 min",
-    rating: "4.7",
-    image: mealImage("photo-1544145945-f90425340c7e"),
-    photo: "photo-1544145945-f90425340c7e",
-    tag: "",
-    available: true,
-  },
-];
-
-const vendors = [
-  {
-    name: "Mama's Kitchen",
-    area: "Ikenegbu",
-    cuisine: "Local favourites",
-    rating: "4.8",
-    eta: "25–35 min",
-    image: meals[0].image,
-    count: "18 meals",
-  },
-  {
-    name: "The Food Plug",
-    area: "Wetheral",
-    cuisine: "Rice & grills",
-    rating: "4.7",
-    eta: "30–40 min",
-    image: meals[1].image,
-    count: "12 meals",
-  },
-  {
-    name: "Ada's Kitchen",
-    area: "New Owerri",
-    cuisine: "Homemade meals",
-    rating: "4.9",
-    eta: "35–45 min",
-    image: meals[2].image,
-    count: "15 meals",
-  },
-];
 
 const money = (n) => `₦${n.toLocaleString("en-NG")}`;
 
@@ -192,6 +54,10 @@ const cardDesktopSizes =
 
 function Storefront() {
   const [activeCategory, setActiveCategory] = useState("All");
+  const [meals, setMeals] = useState([]);
+  const [vendors, setVendors] = useState([]);
+  const [catalogLoading, setCatalogLoading] = useState(true);
+  const [catalogError, setCatalogError] = useState("");
   const [query, setQuery] = useState("");
   const [location, setLocation] = useState("Owerri");
   const [cart, setCart] = useState([]);
@@ -200,6 +66,69 @@ function Storefront() {
   const [toast, setToast] = useState("");
   const [toastTone, setToastTone] = useState("success");
   const online = useOnlineStatus();
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadCatalog() {
+      setCatalogLoading(true);
+      setCatalogError("");
+      const { data, error } = await supabase
+        .from("menu_items")
+        .select("id,name,description,image_url,price_kobo,sort_order,vendor_id,branch_id,category:food_categories(name),vendor:vendors!inner(name,status,description,cover_image_url,logo_url),branch:vendor_branches!inner(name,city,is_active)")
+        .eq("is_active", true)
+        .eq("vendor.status", "active")
+        .eq("branch.is_active", true)
+        .order("sort_order", { ascending: true });
+      if (cancelled) return;
+      if (error) {
+        console.error("Unable to load Comida catalog:", error);
+        setCatalogError("We couldn't load the menu right now. Please refresh and try again.");
+        setMeals([]);
+        setVendors([]);
+        setCatalogLoading(false);
+        return;
+      }
+      const rows = data || [];
+      const mappedMeals = rows.map((item) => ({
+        id: item.id,
+        vendorId: item.vendor_id,
+        branchId: item.branch_id,
+        name: item.name,
+        vendor: item.vendor?.name || "Local vendor",
+        category: item.category?.name || "Other",
+        price: Number(item.price_kobo || 0) / 100,
+        time: "Availability varies",
+        image: { src: item.image_url || "", mobileSrcSet: "", desktopSrcSet: "" },
+        photo: "",
+        tag: "",
+        available: true,
+      }));
+      const vendorMap = new Map();
+      rows.forEach((item) => {
+        if (!item.vendor_id || !item.vendor?.name) return;
+        const vendor = vendorMap.get(item.vendor_id) || {
+          id: item.vendor_id,
+          name: item.vendor.name,
+          area: item.branch?.city || "Location not specified",
+          cuisine: item.vendor.description || "Local food vendor",
+          image: item.vendor.cover_image_url || item.vendor.logo_url || "",
+          count: 0,
+        };
+        vendor.count += 1;
+        vendorMap.set(item.vendor_id, vendor);
+      });
+      setMeals(mappedMeals);
+      setVendors(Array.from(vendorMap.values()));
+      setCatalogLoading(false);
+    }
+    loadCatalog();
+    return () => { cancelled = true; };
+  }, []);
+
+  const categories = useMemo(
+    () => ["All", ...new Set(meals.map((meal) => meal.category).filter(Boolean))],
+    [meals],
+  );
 
   const filteredMeals = useMemo(
     () =>
@@ -214,7 +143,7 @@ function Storefront() {
             .includes(term);
         return matchesCategory && matchesQuery;
       }),
-    [activeCategory, query],
+    [meals, activeCategory, query],
   );
 
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
@@ -224,6 +153,12 @@ function Storefront() {
   );
 
   function addToCart(meal) {
+    if (cart.length && cart[0].branchId !== meal.branchId) {
+      setToastTone("warning");
+      setToast("Please finish one vendor's branch order before adding meals from another.");
+      window.setTimeout(() => setToast(""), 3000);
+      return;
+    }
     setCart((current) => {
       const existing = current.find((item) => item.id === meal.id);
       if (existing)
@@ -547,7 +482,11 @@ function Storefront() {
               </button>
             ))}
           </div>
-          {filteredMeals.length ? (
+          {catalogLoading ? (
+            <div className="rounded-[10px] border border-brand-line bg-white px-4 py-12 text-center text-[11px] text-[#92867d]">Loading available meals…</div>
+          ) : catalogError ? (
+            <div className="rounded-[10px] border border-dashed border-brand-line bg-white px-4 py-12 text-center text-[11px] text-[#9b8e84]">{catalogError}</div>
+          ) : filteredMeals.length ? (
             <div className="meal-grid grid grid-cols-[repeat(3,1fr)] gap-[19px] bp820:grid-cols-[repeat(2,1fr)] bp600:grid-cols-[1fr_1fr] bp600:gap-[10px]">
               {filteredMeals.map((meal) => (
                 <article className={`meal-card group ${cardClass}`} key={meal.id}>
@@ -587,17 +526,13 @@ function Storefront() {
                       <h3 className="m-0 text-[13px] font-bold tracking-[-0.2px] bp600:text-[11px] bp600:leading-[1.35]">
                         {meal.name}
                       </h3>
-                      <span className={`rating ${ratingClass} bp600:text-[9px]`}>
-                        <Star size={13} fill="currentColor" />
-                        {meal.rating}
-                      </span>
+
                     </div>
                     <p className="mb-3 mt-[6px] text-[10px] text-[#94877e] bp600:mb-[9px] bp600:mt-[5px] bp600:text-[9px]">
                       {meal.vendor}
                     </p>
                     <div className="meal-meta flex items-center justify-between border-b border-[#f1ebe5] pb-3 bp600:pb-[9px]">
                       <span className={`${metaSpanClass} bp600:text-[8px]`}>
-                        <Clock3 size={13} />
                         {meal.time}
                       </span>
                       <span className="meal-category flex items-center gap-[5px] rounded-[4px] bg-[#f7f1eb] px-2 py-[5px] text-[9px] text-[#8d8178] bp600:hidden bp600:text-[8px]">
@@ -624,10 +559,10 @@ function Storefront() {
             <div className="empty-state rounded-[10px] border border-dashed border-brand-line bg-white px-[15px] py-[55px] text-center text-[#9b8e84]">
               <Search size={26} className="inline align-baseline" />
               <h3 className="mb-[5px] mt-3 text-[1.17em] font-bold text-brand-ink">
-                No meals found
+                {meals.length ? "No meals found" : "No meals available yet"}
               </h3>
               <p className="my-[11px] text-[11px]">
-                Try another search or choose a different category.
+                {meals.length ? "Try another search or choose a different category." : "Our local vendors are getting their menus ready. Please check back soon."}
               </p>
               <button
                 className="rounded-[6px] border-0 bg-brand-orange px-[14px] py-[10px] text-[10px] font-bold text-white"
@@ -667,16 +602,16 @@ function Storefront() {
           </div>
           <div className="vendor-grid mt-[25px] grid grid-cols-[repeat(3,1fr)] gap-[19px] bp820:grid-cols-[repeat(2,1fr)] bp600:grid-cols-[1fr_1fr] bp600:gap-[10px]">
             {vendors.map((vendor) => (
-              <article className={`vendor-card group ${cardClass}`} key={vendor.name}>
+              <article className={`vendor-card group ${cardClass}`} key={vendor.id}>
                 <picture className="contents">
                   <source
                     media="(max-width: 710px)"
-                    srcSet={vendor.image.mobileSrcSet}
+                    srcSet=""
                     sizes={cardMobileSizes}
                   />
                   <img
-                    src={vendor.image.src}
-                    srcSet={vendor.image.desktopSrcSet}
+                    src={vendor.image || HERO_SRC}
+                    srcSet=""
                     sizes={cardDesktopSizes}
                     alt="Food from vendor"
                     width="400"
@@ -696,10 +631,7 @@ function Storefront() {
                         {vendor.cuisine}
                       </p>
                     </div>
-                    <span className={`rating ${ratingClass} bp600:text-[8px]`}>
-                      <Star size={13} fill="currentColor" />
-                      {vendor.rating}
-                    </span>
+
                   </div>
                   <div className="vendor-meta mb-[13px] mt-[17px] flex gap-[14px] bp600:mb-3 bp600:mt-3 bp600:grid bp600:gap-[7px]">
                     <span className="flex items-center gap-[5px] text-[9px] text-[#84786e]">
@@ -707,8 +639,8 @@ function Storefront() {
                       {vendor.area}
                     </span>
                     <span className="flex items-center gap-[5px] text-[9px] text-[#84786e]">
-                      <Clock3 size={14} />
-                      {vendor.eta}
+                      <Utensils size={14} />
+                      Menu available
                     </span>
                   </div>
                   <div className="vendor-card-foot flex items-center justify-between gap-2 border-t border-[#f1ebe5] pt-3">
@@ -877,8 +809,7 @@ function Storefront() {
                       key={item.id}
                     >
                       <img
-                        src={unsplashUrl(item.photo, 164, 164)}
-                        srcSet={`${unsplashUrl(item.photo, 164, 164)} 1x, ${unsplashUrl(item.photo, 328, 328)} 2x`}
+                        src={item.image?.src || HERO_SRC}
                         alt={item.name}
                         width="82"
                         height="82"
